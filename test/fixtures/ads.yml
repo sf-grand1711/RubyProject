@@ -1,0 +1,23 @@
+# Read about fixtures at https://api.rubyonrails.org/classes/ActiveRecord/FixtureSet.html
+
+one:
+  title: MyString
+  description: MyText
+  price: 9.99
+  category: MyString
+  contact_email: MyString
+  contact_phone: MyString
+  image_url: MyString
+  views: 1
+  user_id: 1
+
+two:
+  title: MyString
+  description: MyText
+  price: 9.99
+  category: MyString
+  contact_email: MyString
+  contact_phone: MyString
+  image_url: MyString
+  views: 1
+  user_id: 1

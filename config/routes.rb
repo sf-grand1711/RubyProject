@@ -5,6 +5,16 @@ Rails.application.routes.draw do
   get "/login", to: "sessions#new", as: :login
   post "/login", to: "sessions#create"
 
+  delete "/logout", to: "sessions#destroy", as: :logout
+
+  get "/ads", to: "ads#index", as: :ads
+  get "/ads/new", to: "ads#new", as: :new_ad
+  post "/ads", to: "ads#create"
+  get "/ads/:id", to: "ads#show", as: :ad
+  get "/ads/:id/edit", to: "ads#edit", as: :edit_ad
+  patch "/ads/:id", to: "ads#update"
+  delete "/ads/:id", to: "ads#destroy", as: :delete_ad
+
   # Define your application routes per the DSL in https://guides.rubyonrails.org/routing.html
 
   # Reveal health status on /up that returns 200 if the app boots with no exceptions, otherwise 500.

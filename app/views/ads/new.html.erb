@@ -1,0 +1,45 @@
+<!-- app/views/ads/new.html.erb -->
+<h1>Добавить новое объявление</h1>
+
+<%= form_with(model: @ad, local: true) do |f| %>
+  <% if @ad.errors.any? %>
+    <div class="alert alert-danger">
+      <h4>Ошибки:</h4>
+      <ul>
+        <% @ad.errors.full_messages.each do |message| %>
+          <li><%= message %></li>
+        <% end %>
+      </ul>
+    </div>
+  <% end %>
+  
+  <div class="field">
+    <%= f.label :title, "Заголовок*" %>
+    <%= f.text_field :title, required: true, maxlength: 100 %>
+  </div>
+  
+  <div class="field">
+    <%= f.label :description, "Описание*" %>
+    <%= f.text_area :description, required: true, rows: 5 %>
+  </div>
+  
+  <div class="field">
+    <%= f.label :price, "Цена (руб.)" %>
+    <%= f.number_field :price, min: 0, step: 0.01 %>
+  </div>
+  
+  <div class="field">
+    <%= f.label :category, "Категория" %>
+    <%= f.text_field :category %>
+  </div>
+  
+  <div class="field">
+    <%= f.label :contact_phone, "Контактный телефон" %>
+    <%= f.telephone_field :contact_phone %>
+  </div>
+  
+  <div class="actions">
+    <%= f.submit "Создать объявление", class: "btn btn-primary" %>
+    <%= link_to "Отмена", ads_path, class: "btn btn-secondary" %>
+  </div>
+<% end %>
