@@ -1,0 +1,94 @@
+<div class="container mt-4">
+  <div class="d-flex justify-content-between align-items-center mb-4">
+    <h1>Панель модерации объявлений</h1>
+    <div>
+      <%= link_to 'На главную', root_path, class: 'btn btn-outline-secondary' %>
+    </div>
+  </div>
+
+  <!-- Вкладки -->
+  <ul class="nav nav-tabs mb-4" id="moderationTabs" role="tablist">
+    <li class="nav-item" role="presentation">
+      <button class="nav-link active" id="pending-tab" data-bs-toggle="tab" data-bs-target="#pending" type="button">
+        На модерации <span class="badge bg-warning"><%= @ads_pending.count %></span>
+      </button>
+    </li>
+  </ul>
+
+  <div class="tab-content" id="moderationTabsContent">
+    <div class="tab-pane fade show active" id="pending" role="tabpanel">
+      <% if @ads_pending.any? %>
+        <div class="row">
+          <% @ads_pending.each do |ad| %>
+            <div class="col-md-6 mb-4">
+              <div class="card h-100 shadow-sm">
+                <!-- Image -->
+                <div class="card-img-top-container" style="height: 200px; overflow: hidden; background-color: #f8f9fa;">
+                  <% if ad.image_url.present? %>
+                    <img src="<%= ad.image_url %>"
+                         class="card-img-top h-100 w-100"
+                         alt="<%= ad.title %>"
+                         style="object-fit: cover;">
+                  <% else %>
+                    <div class="d-flex flex-column align-items-center justify-content-center h-100 text-muted">
+                      <i class="bi bi-image" style="font-size: 3rem;"></i>
+                      <p class="mt-2">Нет изображения</p>
+                    </div>
+                  <% end %>
+                </div>
+
+                <div class="card-body">
+                  <h5 class="card-title">
+                    <%= link_to ad.title, moderate_ad_path(ad), class: 'text-decoration-none' %>
+                  </h5>
+
+                  <p class="card-text text-muted">
+                    <%= truncate(ad.description, length: 100, separator: ' ') %>
+                  </p>
+
+                  <div class="small text-muted mb-3">
+                    <div><strong>Автор:</strong> <%= ad.user.name %></div>
+                    <div><strong>Категория:</strong> <%= ad.category.presence || 'Не указана' %></div>
+                    <div><strong>Цена:</strong> <%= ad.price.present? ? "#{ad.price} ₽" : 'Не указана' %></div>
+                    <div><strong>Контакты:</strong> <%= ad.contact_email || 'Не указаны' %></div>
+                    <div><strong>Дата:</strong> <%= l(ad.created_at, format: :short) %></div>
+                    <div><strong>Просмотры:</strong> <%= ad.views || 0 %></div>
+                  </div>
+                </div>
+
+                <div class="card-footer bg-transparent border-top-0">
+                  <div class="d-flex justify-content-between">
+                    <%= link_to 'Просмотреть', moderate_ad_path(ad), class: 'btn btn-outline-primary btn-sm' %>
+
+                    <div class="btn-group">
+                      <%= button_to 'Одобрить',
+                                    approve_moderate_ad_path(ad),
+                                    method: :post,
+                                    class: 'btn btn-success btn-sm',
+                                    form: { class: 'd-inline' },
+                                    data: { confirm: 'Одобрить это объявление?' } %>
+
+                      <%= button_to 'Отклонить',
+                                    reject_moderate_ad_path(ad),
+                                    method: :post,
+                                    class: 'btn btn-danger btn-sm',
+                                    form: { class: 'd-inline' },
+                                    data: { confirm: 'Отклонить это объявление?' } %>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          <% end %>
+        </div>
+      <% else %>
+        <div class="text-center py-5">
+          <div class="mb-3">
+            <i class="bi bi-check-circle" style="font-size: 4rem; color: #28a745;"></i>
+          </div>
+          <p class="lead">Нет объявлений, ожидающих модерации.</p>
+        </div>
+      <% end %>
+    </div>
+  </div>
+</div>

@@ -54,8 +54,30 @@
       
       <div class="mt-4">
         <%= link_to '← Назад к списку', ads_path, class: "btn btn-secondary" %>
-        <%= button_to 'Удалить', delete_ad_path, method: :delete, data: { confirm: 'Вы уверены?' }, class: "btn btn-danger" %>
+        <% if @ad.user == current_user %>
+          <%= link_to 'Редактировать', edit_ad_path(@ad), class: "btn btn-outline-primary" %>
+        <% end %>
+        <% if @ad.user == current_user || current_user&.op? %>
+          <%= button_to 'Удалить', delete_ad_path, method: :delete, data: { confirm: 'Вы уверены?' }, class: "btn btn-danger" %>
+        <% end %>
       </div>
+
+      <% if @ad.user == current_user %>
+        <div class="mt-4">
+          <% if @ad.pending? %>
+            <div class="alert alert-info">
+              <i class="bi bi-info-circle"></i>
+              Ваше объявление находится на модерации. Оно станет видно всем пользователям после одобрения.
+            </div>
+          <% elsif @ad.rejected? %>
+            <div class="alert alert-warning">
+              <i class="bi bi-exclamation-triangle"></i>
+              Ваше объявление было отклонено модератором.
+              <%= link_to 'Отредактируйте его', edit_ad_path(@ad) %> и отправьте снова.
+            </div>
+          <% end %>
+        </div>
+      <% end %>
     </div>
   </div>
 </div>

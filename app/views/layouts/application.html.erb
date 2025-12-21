@@ -21,6 +21,41 @@
     <%= stylesheet_link_tag :app, "data-turbo-track": "reload" %>
   </head>
 
+  <nav style="background: #2c3e50; padding: 1rem; color: white;">
+    <div style="display: flex; justify-content: space-between; align-items: center; max-width: 1200px; margin: 0 auto;">
+      <!-- Левый угол -->
+      <div>
+        <%= link_to "Объявления", root_path, style: "color: white; text-decoration: none; font-weight: bold; font-size: 1.2rem;" %>
+      </div>
+
+      <!-- Правый угол -->
+      <div style="display: flex; align-items: center; gap: 1rem;">
+        <% if logged_in? %>
+        <span style="margin-right: 1rem;">
+          Привет, <%= current_user.name %>
+          <% if current_user.op? %>
+            <span style="background: #e74c3c; color: white; padding: 2px 8px; border-radius: 10px; font-size: 0.8rem;">Админ</span>
+          <% end %>
+        </span>
+
+          <% if current_user.op? %>
+            <%= link_to "Админ-панель", moderate_path, style: "color: #3498db; text-decoration: none;" %>
+          <% end %>
+
+          <%= link_to "Новое объявление", new_ad_path, style: "background: #27ae60; color: white; padding: 0.5rem 1rem; border-radius: 4px; text-decoration: none;" %>
+
+          <%= link_to "Выйти", logout_path,
+                      method: :delete,
+                      style: "color: #e74c3c; text-decoration: none;",
+                      data: { turbo_method: :delete } %>
+        <% else %>
+          <%= link_to "Войти", login_path, style: "color: white; text-decoration: none;" %>
+          <%= link_to "Регистрация", signup_path, style: "background: #3498db; color: white; padding: 0.5rem 1rem; border-radius: 4px; text-decoration: none;" %>
+        <% end %>
+      </div>
+    </div>
+  </nav>
+
   <body>
     <%= yield %>
   </body>

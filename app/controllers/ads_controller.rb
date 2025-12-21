@@ -1,14 +1,22 @@
 class AdsController < ApplicationController
   skip_before_action :require_login, only: [ :index, :show ]
-  before_action :set_ad, only: [ :show, :update, :destroy ]
-  before_action :check_owner, only: [ :update, :destroy ]
+  before_action :set_ad, only: [ :show, :edit, :update, :destroy ]
+  before_action :check_owner, only: [ :edit, :update, :destroy ]
 
   def index
-        @ads = Ad.by_category(params[:category])
+        @ads = Ad.approved.by_category(params[:category]).order(created_at: :desc)
         @categories = Ad::CATEGORIES
   end
 
   def show
+    unless @ad.approved? ||
+           @ad.user == current_user ||
+           current_user&.can_moderate?
+      redirect_to ads_path, alert: "Объявление недоступно"
+      return
+    end
+
+    @ad.increment_views!
   end
 
   def new
@@ -22,23 +30,41 @@ class AdsController < ApplicationController
     end
 
     @ad = current_user.ads.build(ad_params)
+    @ad.status = :pending
 
     if @ad.save
-      redirect_to @ad, notice: "Объявление успешно создано!"
+      redirect_to @ad, notice: "Объявление успешно создано и отправлено на модерацию!"
     else
       render :new
     end
   end
 
+  def edit
+    unless @ad.user == current_user
+      redirect_to ads_path, alert: "Вы не можете редактировать это объявление"
+    end
+  end
+  
   def update
+    if @ad.user != current_user
+      redirect_to ads_path, alert: "Вы не можете редактировать это объявление"
+      return
+    end
+
     if @ad.update(ad_params)
-      redirect_to @ad, notice: "Объявление успешно обновлено!"
+      @ad.update(status: :pending) unless @ad.pending?
+      redirect_to @ad, notice: "Объявление обновлено и отправлено на модерацию!"
     else
       render :edit
     end
   end
 
   def destroy
+    if @ad.user != current_user && !current_user&.op?
+      redirect_to ads_path, alert: "Вы не можете удалить это объявление"
+      return
+    end
+
     @ad.destroy
     redirect_to root_path, notice: "Объявление '#{@ad.title}' успешно удалено"
   end
@@ -61,8 +87,7 @@ class AdsController < ApplicationController
       :category,
       :contact_email,
       :contact_phone,
-      :image_url,
-      :views
+      :image_url
     )
   end
 end

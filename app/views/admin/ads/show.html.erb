@@ -1,0 +1,90 @@
+<div class="container mt-4">
+  <div class="d-flex justify-content-between align-items-center mb-4">
+    <h1>Просмотр объявления</h1>
+    <div>
+      <%= link_to '← Назад к модерации', moderate_path, class: 'btn btn-outline-secondary' %>
+      <%= link_to 'На главную', root_path, class: 'btn btn-link' %>
+    </div>
+  </div>
+
+  <div class="card">
+    <!-- Изображение -->
+    <div class="card-img-top-container" style="max-height: 400px; overflow: hidden;">
+      <% if @ad.image_url.present? %>
+        <img src="<%= @ad.image_url %>"
+             class="card-img-top w-100"
+             alt="<%= @ad.title %>"
+             style="object-fit: cover; max-height: 400px;">
+      <% else %>
+        <div class="d-flex flex-column align-items-center justify-content-center py-5 bg-light">
+          <i class="bi bi-image" style="font-size: 4rem; color: #6c757d;"></i>
+          <p class="mt-3 text-muted">Изображение отсутствует</p>
+        </div>
+      <% end %>
+    </div>
+
+    <div class="card-body">
+      <!-- Статус -->
+      <div class="mb-3">
+        <% badge_class = @ad.pending? ? 'bg-warning' : (@ad.approved? ? 'bg-success' : 'bg-danger') %>
+        <span class="badge <%= badge_class %> fs-6">
+          <%= @ad.pending? ? 'На модерации' : (@ad.approved? ? 'Одобрено' : 'Отклонено') %>
+        </span>
+      </div>
+
+      <!-- Основная информация -->
+      <h1 class="card-title"><%= @ad.title %></h1>
+
+      <div class="row mb-4">
+        <div class="col-md-6">
+          <p><strong>Автор:</strong> <%= @ad.user.name %> (<%= @ad.user.email %>)</p>
+          <p><strong>Категория:</strong> <%= @ad.category.presence || 'Не указана' %></p>
+          <p><strong>Цена:</strong> <%= @ad.price.present? ? "#{@ad.price} ₽" : 'Не указана' %></p>
+        </div>
+        <div class="col-md-6">
+          <p><strong>Просмотры:</strong> <%= @ad.views || 0 %></p>
+          <p><strong>Дата создания:</strong> <%= l(@ad.created_at, format: :long) %></p>
+          <p><strong>Дата обновления:</strong> <%= l(@ad.updated_at, format: :long) %></p>
+        </div>
+      </div>
+
+      <!-- Контакты -->
+      <div class="alert alert-info mb-4">
+        <h5>Контактная информация:</h5>
+        <p><strong>Email:</strong> <%= @ad.contact_email || 'Не указан' %></p>
+        <p><strong>Телефон:</strong> <%= @ad.contact_phone || 'Не указан' %></p>
+      </div>
+
+      <!-- Описание -->
+      <div class="mb-4">
+        <h4>Описание</h4>
+        <div class="border p-4 bg-light rounded">
+          <%= simple_format(@ad.description) %>
+        </div>
+      </div>
+
+      <!-- Действия модератора -->
+      <% if @ad.pending? %>
+        <div class="border-top pt-4 mt-4">
+          <h4>Действия модератора</h4>
+          <div class="d-flex gap-3">
+            <%= button_to 'Одобрить объявление',
+                          approve_moderate_ad_path(@ad),
+                          method: :post,
+                          class: 'btn btn-success btn-lg flex-grow-1',
+                          data: { confirm: 'Одобрить это объявление?' } %>
+
+            <%= button_to 'Отклонить объявление',
+                          reject_moderate_ad_path(@ad),
+                          method: :post,
+                          class: 'btn btn-danger btn-lg flex-grow-1',
+                          data: { confirm: 'Отклонить это объявление?' } %>
+          </div>
+          <p class="text-muted mt-2 small">
+            После одобрения объявление станет видно всем пользователям на главной странице.
+          </p>
+        </div>
+      <% end %>
+    </div>
+  </div>
+</div>

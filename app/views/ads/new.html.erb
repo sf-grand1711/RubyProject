@@ -37,6 +37,11 @@
     <%= f.label :contact_phone, "Контактный телефон" %>
     <%= f.telephone_field :contact_phone %>
   </div>
+
+  <div class="field">
+    <%= f.label :contact_phone, "Контактный email" %>
+    <%= f.email_field :contact_email %>
+  </div>
   
   <div class="actions">
     <%= f.submit "Создать объявление", class: "btn btn-primary" %>

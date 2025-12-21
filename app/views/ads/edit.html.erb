@@ -1,0 +1,41 @@
+<%# app/views/ads/edit.html.erb - минимальная версия %>
+<div class="container mt-4">
+  <h1>Редактировать объявление</h1>
+
+  <%= form_with(model: @ad) do |f| %>
+    <div class="mb-3">
+      <%= f.label :title, "Заголовок" %>
+      <%= f.text_field :title, required: true, class: 'form-control' %>
+    </div>
+
+    <div class="mb-3">
+      <%= f.label :description, "Описание" %>
+      <%= f.text_area :description, required: true, class: 'form-control', rows: 4 %>
+    </div>
+
+    <div class="mb-3">
+      <%= f.label :price, "Цена (руб.)" %>
+      <%= f.number_field :price, class: 'form-control' %>
+    </div>
+
+    <div class="mb-3">
+      <%= f.label :category, "Категория" %>
+      <%= f.text_field :category, class: 'form-control' %>
+    </div>
+
+    <div class="mb-3">
+      <%= f.label :contact_email, "Контактный email" %>
+      <%= f.email_field :contact_email, class: 'form-control' %>
+    </div>
+
+    <div class="mb-3">
+      <%= f.label :contact_phone, "Контактный телефон" %>
+      <%= f.phone_field :contact_phone, class: 'form-control' %>
+    </div>
+
+    <div class="mt-3">
+      <%= f.submit 'Сохранить', class: 'btn btn-primary' %>
+      <%= link_to 'Отмена', @ad, class: 'btn btn-secondary' %>
+    </div>
+  <% end %>
+</div>
