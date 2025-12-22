@@ -56,15 +56,11 @@
               <div class="mb-2">
                 <span class="badge bg-info"><%= ad.category %></span>
               </div>
-              
-              <p class="card-text text-muted">
-                <%= truncate(ad.description, length: 100) %>
-              </p>
-              
+
               <div class="d-flex justify-content-between align-items-center">
                 <h4 class="text-success mb-0"><%= ad.formatted_price %></h4>
                 <small class="text-muted">
-                  <i class="far fa-eye"></i> <%= ad.views %>
+                  <i class="far fa-eye"></i> Просмотров: <%= ad.display_views %>
                 </small>
               </div>
             </div>

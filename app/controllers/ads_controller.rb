@@ -16,7 +16,7 @@ class AdsController < ApplicationController
       return
     end
 
-    @ad.increment_views!
+    @ad.increment_views!(current_user)
   end
 
   def new
@@ -32,6 +32,8 @@ class AdsController < ApplicationController
     @ad = current_user.ads.build(ad_params)
     @ad.status = :pending
 
+    @ad.new_image_file = params[:new_image_file] if params[:new_image_file].present?
+
     if @ad.save
       redirect_to @ad, notice: "Объявление успешно создано и отправлено на модерацию!"
     else
@@ -44,11 +46,31 @@ class AdsController < ApplicationController
       redirect_to ads_path, alert: "Вы не можете редактировать это объявление"
     end
   end
-  
+
   def update
     if @ad.user != current_user
       redirect_to ads_path, alert: "Вы не можете редактировать это объявление"
       return
+    end
+
+    if params[:ad][:remove_image] == "1"
+      @ad.remove_image!
+      params[:ad][:image_url] = nil
+    end
+
+    # 2. Обработка нового файла
+    uploaded_file = params[:new_image_file]
+    if uploaded_file.present?
+      @ad.new_image_file = uploaded_file
+
+      # Валидируем файл
+      if @ad.valid?
+        # Прикрепляем файл и получаем URL
+        url = @ad.attach_image_file(uploaded_file)
+        params[:ad][:image_url] = url if url
+      else
+        render :edit and return
+      end
     end
 
     if @ad.update(ad_params)

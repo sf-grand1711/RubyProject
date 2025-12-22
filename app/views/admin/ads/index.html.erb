@@ -23,19 +23,13 @@
             <div class="col-md-6 mb-4">
               <div class="card h-100 shadow-sm">
                 <!-- Image -->
-                <div class="card-img-top-container" style="height: 200px; overflow: hidden; background-color: #f8f9fa;">
-                  <% if ad.image_url.present? %>
-                    <img src="<%= ad.image_url %>"
-                         class="card-img-top h-100 w-100"
-                         alt="<%= ad.title %>"
-                         style="object-fit: cover;">
-                  <% else %>
-                    <div class="d-flex flex-column align-items-center justify-content-center h-100 text-muted">
-                      <i class="bi bi-image" style="font-size: 3rem;"></i>
-                      <p class="mt-2">Нет изображения</p>
-                    </div>
-                  <% end %>
-                </div>
+                <% if ad.image_url.present? %>
+                  <img src="<%= ad.image_url %>" class="card-img-top" alt="<%= ad.title %>" style="height: 200px; object-fit: cover;">
+                <% else %>
+                  <div class="card-img-top bg-light d-flex align-items-center justify-content-center" style="height: 200px;">
+                    <span class="text-muted">Нет изображения</span>
+                  </div>
+                <% end %>
 
                 <div class="card-body">
                   <h5 class="card-title">
@@ -52,14 +46,14 @@
                     <div><strong>Цена:</strong> <%= ad.price.present? ? "#{ad.price} ₽" : 'Не указана' %></div>
                     <div><strong>Контакты:</strong> <%= ad.contact_email || 'Не указаны' %></div>
                     <div><strong>Дата:</strong> <%= l(ad.created_at, format: :short) %></div>
-                    <div><strong>Просмотры:</strong> <%= ad.views || 0 %></div>
+                    <div><strong>Просмотры:</strong> <%= ad.display_views || 0 %></div>
                   </div>
                 </div>
 
                 <div class="card-footer bg-transparent border-top-0">
                   <div class="d-flex justify-content-between">
                     <%= link_to 'Просмотреть', moderate_ad_path(ad), class: 'btn btn-outline-primary btn-sm' %>
-
+`
                     <div class="btn-group">
                       <%= button_to 'Одобрить',
                                     approve_moderate_ad_path(ad),
