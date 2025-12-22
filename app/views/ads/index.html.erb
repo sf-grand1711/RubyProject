@@ -7,13 +7,15 @@
   <div class="row mb-4">
     <div class="col-md-8">
       <%= form_with(url: ads_path, method: :get, local: true, class: "input-group") do |f| %>
-        <%= text_field_tag :search, params[:search], 
-            placeholder: "Поиск объявлений...", 
-            class: "form-control" %>
-        <%= select_tag :category, 
-            options_for_select([['Все категории', '']] + Ad::CATEGORIES.map { |c| [c, c] }, 
-            params[:category]), 
-            class: "form-select" %>
+        <%= text_field_tag :search, params[:search],
+                           placeholder: "Поиск объявлений...",
+                           class: "form-control" %>
+        <%= select_tag :category_id,
+                       options_for_select(
+                         [['Все категории', '']] + @categories.map { |c| [c.name, c.id] },
+                         params[:category_id]
+                       ),
+                       class: "form-select" %>
         <%= submit_tag "Найти", class: "btn btn-primary" %>
       <% end %>
     </div>
@@ -21,19 +23,19 @@
       <%= link_to 'Добавить объявление', new_ad_path, class: "btn btn-success" %>
     </div>
   </div>
-  
+
   <!-- Категории -->
   <div class="row mb-4">
     <div class="col-12">
       <div class="d-flex flex-wrap gap-2">
-        <% Ad::CATEGORIES.each do |category| %>
-          <%= link_to category, ads_path(category: category), 
-              class: "badge bg-#{params[:category] == category ? 'primary' : 'secondary'} text-decoration-none" %>
+        <% @categories.each do |category| %>
+          <%= link_to category.name, ads_path(category_id: category.id),
+                      class: "badge bg-#{params[:category_id].to_i == category.id ? 'primary' : 'secondary'} text-decoration-none" %>
         <% end %>
       </div>
     </div>
   </div>
-  
+
   <!-- Список объявлений -->
   <div class="row">
     <% if @ads.any? %>
@@ -47,14 +49,14 @@
                 <span class="text-muted">Нет изображения</span>
               </div>
             <% end %>
-            
+
             <div class="card-body">
               <h5 class="card-title">
                 <%= link_to ad.title, ad, class: "text-decoration-none" %>
               </h5>
-              
+
               <div class="mb-2">
-                <span class="badge bg-info"><%= ad.category %></span>
+                <span class="badge bg-info"><%= ad.category_name %></span>
               </div>
 
               <div class="d-flex justify-content-between align-items-center">
@@ -64,7 +66,7 @@
                 </small>
               </div>
             </div>
-            
+
             <div class="card-footer">
               <small class="text-muted">
                 <%= time_ago_in_words(ad.created_at) %> назад

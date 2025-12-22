@@ -30,8 +30,14 @@
     </div>
 
     <div class="mb-3">
-      <%= f.label :category, "Категория", class: "form-label" %>
-      <%= f.text_field :category, class: "form-control" %>
+      <%= f.label :category_id, "Категория", class: "form-label" %>
+      <%= f.select :category_id,
+                   options_for_select(
+                     @categories.map { |c| [c.name, c.id] },
+                     @ad.category_id
+                   ),
+                   { include_blank: "Выберите категорию..." },
+                   class: "form-select" %>
     </div>
 
     <div class="mb-3">

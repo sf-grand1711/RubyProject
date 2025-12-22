@@ -42,7 +42,7 @@
 
                   <div class="small text-muted mb-3">
                     <div><strong>Автор:</strong> <%= ad.user.name %></div>
-                    <div><strong>Категория:</strong> <%= ad.category.presence || 'Не указана' %></div>
+                    <div><strong>Категория:</strong> <%= ad.category_name || 'Не указана' %></div>
                     <div><strong>Цена:</strong> <%= ad.price.present? ? "#{ad.price} ₽" : 'Не указана' %></div>
                     <div><strong>Контакты:</strong> <%= ad.contact_email || 'Не указаны' %></div>
                     <div><strong>Дата:</strong> <%= l(ad.created_at, format: :short) %></div>

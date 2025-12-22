@@ -38,7 +38,7 @@
       <div class="row mb-4">
         <div class="col-md-6">
           <p><strong>Автор:</strong> <%= @ad.user.name %> (<%= @ad.user.email %>)</p>
-          <p><strong>Категория:</strong> <%= @ad.category.presence || 'Не указана' %></p>
+          <p><strong>Категория:</strong> <%= @ad.category_name || 'Не указана' %></p>
           <p><strong>Цена:</strong> <%= @ad.price.present? ? "#{@ad.price} ₽" : 'Не указана' %></p>
         </div>
         <div class="col-md-6">

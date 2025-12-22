@@ -1,26 +1,12 @@
 class Ad < ApplicationRecord
   belongs_to :user
+  belongs_to :category, optional: true
 
-  # Active Storage для хранения файлов
   has_one_attached :image_file
 
-  # Временные атрибуты
   attr_accessor :new_image_file, :remove_image_flag
 
-  CATEGORIES = [
-    "Недвижимость",
-    "Авто",
-    "Работа",
-    "Услуги",
-    "Электроника",
-    "Дом и сад",
-    "Мода и стиль",
-    "Хобби и отдых",
-    "Животные",
-    "Бизнес"
-  ]
-
-  scope :by_category, ->(category) { where(category: category) if category.present? }
+  scope :by_category, ->(category_id) { where(category_id: category_id) if category_id.present? }
   scope :by_price, ->(min, max) { where(price: min..max) }
   scope :for_moderation, -> { where(status: :pending) }
   scope :approved, -> { where(status: :approved) }
@@ -69,33 +55,30 @@ class Ad < ApplicationRecord
     views.to_i
   end
 
+  def category_name
+    category&.name
+  end
+
   def external_image_url?
     image_url.present? && !image_url.start_with?("/rails/active_storage/")
   end
 
-  # Метод для прикрепления файла
   def attach_image_file(file)
     return nil unless file.present?
 
-    # Удаляем старый файл если есть
     image_file.purge if image_file.attached?
 
-    # Прикрепляем новый файл
     image_file.attach(file)
 
-    # Создаем URL для Active Storage
     if image_file.attached?
       blob = image_file.blob
       "/rails/active_storage/blobs/redirect/#{blob.signed_id}/#{blob.filename}"
     end
   end
 
-  # Метод для удаления изображения
   def remove_image!
-    # Удаляем файл из Active Storage
     image_file.purge if image_file.attached?
 
-    # Очищаем image_url
     update_column(:image_url, nil) if persisted?
     self.image_url = nil
   end
@@ -103,12 +86,10 @@ class Ad < ApplicationRecord
   private
 
   def validate_new_image_file
-    # Проверка типа файла
     unless new_image_file.content_type.in?(%w[image/jpeg image/png image/gif image/webp])
       errors.add(:new_image_file, "должно быть изображением JPEG, PNG, GIF или WebP")
     end
 
-    # Проверка размера файла
     if new_image_file.size > 5.megabytes
       errors.add(:new_image_file, "слишком велико (максимум 5MB)")
     end
@@ -117,13 +98,10 @@ class Ad < ApplicationRecord
   def validate_external_url
     begin
       uri = URI.parse(image_url)
-
-      # Проверяем, что это HTTP/HTTPS ссылка
       unless uri.is_a?(URI::HTTP) || uri.is_a?(URI::HTTPS)
         errors.add(:image_url, "должен быть http или https ссылкой")
       end
 
-      # Проверяем, что есть домен
       unless uri.host.present?
         errors.add(:image_url, "некорректный URL")
       end
@@ -132,14 +110,11 @@ class Ad < ApplicationRecord
     end
   end
 
-  # Callback: обработка загруженного файла ПОСЛЕ создания записи
   def process_uploaded_image
     return unless new_image_file.present?
 
-    # Прикрепляем файл
     image_file.attach(new_image_file)
 
-    # Создаем URL и сохраняем в БД
     if image_file.attached?
       blob = image_file.blob
       url = "/rails/active_storage/blobs/redirect/#{blob.signed_id}/#{blob.filename}"
@@ -147,11 +122,9 @@ class Ad < ApplicationRecord
     end
   end
 
-  # Callback: если это внешняя ссылка, очищаем локальный файл
   def clean_external_url
     return unless external_image_url?
 
-    # Удаляем локальный файл если был
     image_file.purge if image_file.attached?
   end
 end

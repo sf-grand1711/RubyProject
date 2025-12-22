@@ -15,6 +15,8 @@ Rails.application.routes.draw do
   patch "/ads/:id", to: "ads#update"
   delete "/ads/:id", to: "ads#destroy", as: :delete_ad
 
+  get "/my_ads", to: "ads#my_ads", as: :my_ads
+
   get "moderate", to: "admin/ads#index", as: :moderate
   get "moderate/:id", to: "admin/ads#show", as: :moderate_ad
   post "moderate/:id/approve", to: "admin/ads#approve", as: :approve_moderate_ad

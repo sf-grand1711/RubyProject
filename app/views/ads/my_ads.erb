@@ -1,0 +1,120 @@
+<!-- app/views/ads/my_ads.html.erb -->
+<div class="container mt-4">
+  <div class="d-flex justify-content-between align-items-center mb-4">
+    <h1>Мои объявления</h1>
+    <div>
+      <%= link_to 'Все объявления', ads_path, class: 'btn btn-outline-secondary me-2' %>
+      <%= link_to 'Добавить объявление', new_ad_path, class: 'btn btn-success' %>
+    </div>
+  </div>
+
+  <!-- Фильтры -->
+  <div class="row mb-4">
+    <div class="col-md-8">
+      <%= form_with(url: my_ads_path, method: :get, local: true, class: "input-group") do |f| %>
+        <%= text_field_tag :search, params[:search],
+                           placeholder: "Поиск в моих объявлениях...",
+                           class: "form-control" %>
+        <%= select_tag :category_id,
+                       options_for_select(
+                         [['Все категории', '']] + @categories.map { |c| [c.name, c.id] },
+                         params[:category_id]
+                       ),
+                       class: "form-select" %>
+        <%= submit_tag "Найти", class: "btn btn-primary" %>
+      <% end %>
+    </div>
+  </div>
+
+  <!-- Категории -->
+  <div class="row mb-4">
+    <div class="col-12">
+      <div class="d-flex flex-wrap gap-2">
+        <% @categories.each do |category| %>
+          <%= link_to category.name, my_ads_path(category_id: category.id),
+                      class: "badge bg-#{params[:category_id].to_i == category.id ? 'primary' : 'secondary'} text-decoration-none" %>
+        <% end %>
+      </div>
+    </div>
+  </div>
+
+  <!-- Список объявлений -->
+  <% if @ads.any? %>
+    <div class="row">
+      <% @ads.each do |ad| %>
+        <div class="col-md-4 mb-4">
+          <div class="card h-100">
+            <div class="position-relative">
+              <% if ad.image_url.present? %>
+                <img src="<%= ad.image_url %>"
+                     class="card-img-top"
+                     alt="<%= ad.title %>"
+                     style="height: 200px; object-fit: cover;">
+              <% else %>
+                <div class="card-img-top bg-light d-flex align-items-center justify-content-center" style="height: 200px;">
+                  <span class="text-muted">Нет изображения</span>
+                </div>
+              <% end %>
+
+              <!-- Бейдж статуса -->
+              <div class="position-absolute top-0 end-0 m-2">
+                <% if ad.pending? %>
+                  <span class="badge bg-warning">На модерации</span>
+                <% elsif ad.approved? %>
+                  <span class="badge bg-success">Одобрено</span>
+                <% elsif ad.rejected? %>
+                  <span class="badge bg-danger">Отклонено</span>
+                <% end %>
+              </div>
+            </div>
+
+            <div class="card-body">
+              <h5 class="card-title">
+                <%= link_to ad.title, ad, class: "text-decoration-none" %>
+              </h5>
+
+              <div class="mb-2">
+                <% if ad.category %>
+                  <span class="badge bg-info"><%= ad.category.name %></span>
+                <% end %>
+              </div>
+
+              <p class="card-text text-muted">
+                <%= truncate(ad.description, length: 100) %>
+              </p>
+
+              <div class="d-flex justify-content-between align-items-center">
+                <h4 class="text-success mb-0"><%= ad.formatted_price %></h4>
+                <small class="text-muted">
+                  <i class="far fa-eye"></i> <%= ad.display_views %>
+                </small>
+              </div>
+            </div>
+
+            <div class="card-footer">
+              <div class="d-flex justify-content-between align-items-center">
+                <small class="text-muted">
+                  <%= time_ago_in_words(ad.created_at) %> назад
+                </small>
+
+                <div class="btn-group btn-group-sm">
+                  <%= link_to 'Просмотр', ad, class: 'btn btn-outline-primary' %>
+                  <%= link_to 'Изменить', edit_ad_path(ad), class: 'btn btn-outline-secondary' %>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      <% end %>
+    </div>
+  <% else %>
+    <div class="text-center py-5">
+      <div class="mb-3">
+        <i class="bi bi-newspaper" style="font-size: 4rem; color: #6c757d;"></i>
+      </div>
+      <h4 class="text-muted">У вас пока нет объявлений</h4>
+      <p class="text-muted">Создайте первое объявление, чтобы оно появилось здесь</p>
+      <%= link_to 'Создать объявление', new_ad_path, class: 'btn btn-primary' %>
+    </div>
+  <% end %>
+</div>

@@ -2,10 +2,18 @@ class AdsController < ApplicationController
   skip_before_action :require_login, only: [ :index, :show ]
   before_action :set_ad, only: [ :show, :edit, :update, :destroy ]
   before_action :check_owner, only: [ :edit, :update, :destroy ]
+  before_action :require_login, only: [ :my_ads ]
 
   def index
-        @ads = Ad.approved.by_category(params[:category]).order(created_at: :desc)
-        @categories = Ad::CATEGORIES
+        @ads = Ad.approved
+             .includes(:category)
+             .by_category(params[:category_id])
+             .order(created_at: :desc)
+        if params[:category].present?
+          category = Category.find_by(name: params[:category])
+          @ads = @ads.where(category_id: category.id) if category
+        end
+        @categories = Category.all.order(:name)
   end
 
   def show
@@ -21,6 +29,7 @@ class AdsController < ApplicationController
 
   def new
     @ad = Ad.new
+    @categories = Category.all.order(:name)
   end
 
   def create
@@ -45,6 +54,7 @@ class AdsController < ApplicationController
     unless @ad.user == current_user
       redirect_to ads_path, alert: "Вы не можете редактировать это объявление"
     end
+    @categories = Category.all.order(:name)
   end
 
   def update
@@ -91,6 +101,23 @@ class AdsController < ApplicationController
     redirect_to root_path, notice: "Объявление '#{@ad.title}' успешно удалено"
   end
 
+  def my_ads
+    @ads = current_user.ads
+                       .includes(:category)
+                       .by_category(params[:category_id])
+                       .order(created_at: :desc)
+
+    # Для поиска по имени категории
+    if params[:category].present?
+      category = Category.find_by(name: params[:category])
+      @ads = @ads.where(category_id: category.id) if category
+    end
+
+    @categories = Category.all.order(:name)  # Все категории для фильтра
+
+    render :my_ads
+  end
+
   def set_ad
     @ad = Ad.find(params[:id])
   end
@@ -106,7 +133,7 @@ class AdsController < ApplicationController
       :title,
       :description,
       :price,
-      :category,
+      :category_id,
       :contact_email,
       :contact_phone,
       :image_url

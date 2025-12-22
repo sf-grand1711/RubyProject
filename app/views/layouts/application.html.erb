@@ -26,6 +26,11 @@
       <!-- Левый угол -->
       <div>
         <%= link_to "Объявления", root_path, style: "color: white; text-decoration: none; font-weight: bold; font-size: 1.2rem;" %>
+        <% if logged_in? %>
+          <span class="nav-item">
+            <%= link_to 'Мои объявления', my_ads_path, class: 'nav-link' %>
+          </span>
+        <% end %>
       </div>
 
       <!-- Правый угол -->
